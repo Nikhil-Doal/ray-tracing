@@ -18,7 +18,7 @@ struct HitRecord {
   Vec3 bitangent;
   bool has_tbn;
 
-  std::shared_ptr<Material> mat;
+  const Material *mat = nullptr; // hittable no longer owns material, the scene does
   bool front_face;
 
   HitRecord() : t(0), u(0), v(0), has_tbn(false), front_face(false) {}

@@ -1,105 +1,94 @@
 cmake_minimum_required(VERSION 3.18)
-
 project(raytracer LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)  # for clangd / clang-tidy
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-# ---- stb (compiled once) ---------------------------------------------------
-set(STB_SOURCES
-    external/stb_image_impl.cpp
-    external/stb_image_write_impl.cpp
-)
-
-# ---- shared sources --------------------------------------------------------
-set(SHARED_SOURCES
-    core/vec3.cpp
-    core/ray.cpp
-    core/camera.cpp
-    objects/sphere.cpp
-    objects/triangle.cpp
-    objects/plane.cpp
-    objects/bvh_node.cpp
-    objects/hittable_list.cpp
-    objects/obj_loader.cpp
-    materials/lambertian.cpp
-    materials/metal.cpp
-    materials/dielectric.cpp
-    materials/glossy.cpp
-    textures/image_texture.cpp
-    lights/point_light.cpp
-    lights/directional_light.cpp
-    lights/area_light.cpp
-    scenes/scene_registry.cpp
-    scenes/scene_random_spheres.cpp
-    scenes/scene_normal_map_test.cpp
-    scenes/scene_sponza.cpp
-    scenes/scene_san_miguel.cpp
-    scenes/scene_test.cpp
-)
+option(RT_NATIVE   "Tune for THIS machine (-march=native). Never for binaries you ship." OFF)
+option(RT_WERROR   "Treat warnings as errors (CI)" OFF)
+option(RT_SANITIZE "AddressSanitizer + UBSan (Debug CI job, GCC/Clang)" OFF)
 
 find_package(Threads REQUIRED)
 
-set(CXX_OPT
-    $<$<CXX_COMPILER_ID:MSVC>:/O2 /W3>
-    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O3 -march=native>
-)
+# ---- settings every target of ours gets ------------------------------------------------
+add_library(rt_options INTERFACE)
+target_include_directories(rt_options INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(rt_options INTERFACE RT_ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/assets")
+if(RT_NATIVE)
+  target_compile_options(rt_options INTERFACE $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-march=native>)
+endif()
+if(RT_SANITIZE)
+  target_compile_options(rt_options INTERFACE -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_options(rt_options INTERFACE -fsanitize=address,undefined)
+endif()
 
-# ---- CPU renderer ----------------------------------------------------------
-add_executable(render
-    src/main.cpp
-    ${SHARED_SOURCES}
-    ${STB_SOURCES}
-)
-target_include_directories(render PRIVATE .)
-target_compile_options(render PRIVATE ${CXX_OPT})
-target_link_libraries(render PRIVATE Threads::Threads)
+# Warnings for OUR code only (not stb / tinyobjloader).
+add_library(rt_warnings INTERFACE)
+target_compile_options(rt_warnings INTERFACE
+  $<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>:-Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Woverloaded-virtual>
+  $<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4 /permissive->
+  $<$<AND:$<BOOL:${RT_WERROR}>,$<COMPILE_LANG_AND_ID:CXX,GNU,Clang>>:-Werror>
+  $<$<AND:$<BOOL:${RT_WERROR}>,$<COMPILE_LANG_AND_ID:CXX,MSVC>>:/WX>)
 
-# ---- CUDA ------------------------------------------------------------------
+# ---- third party, compiled once ------------------------------------------------------------
+add_library(rt_thirdparty STATIC external/stb_image_impl.cpp external/stb_image_write_impl.cpp)
+target_link_libraries(rt_thirdparty PRIVATE rt_options)
+
+# ---- core: compiled ONCE and linked by every executable (it used to be compiled 3 times) ----
+add_library(rt_core STATIC
+  core/camera.cpp core/ray.cpp
+  objects/sphere.cpp objects/triangle.cpp objects/plane.cpp objects/bvh_node.cpp
+  objects/hittable_list.cpp objects/obj_loader.cpp
+  materials/lambertian.cpp materials/metal.cpp materials/dielectric.cpp materials/glossy.cpp
+  textures/image_texture.cpp
+  lights/point_light.cpp lights/directional_light.cpp lights/area_light.cpp
+  scenes/scene_registry.cpp)
+target_link_libraries(rt_core PUBLIC rt_options Threads::Threads rt_thirdparty PRIVATE rt_warnings)
+
+# ---- scenes: an OBJECT library on purpose, not STATIC. Scenes register themselves from static
+# initialisers; from a static library the linker would silently drop every scene object file
+# that nothing references by name.
+add_library(rt_scenes OBJECT
+  scenes/scene_random_spheres.cpp scenes/scene_normal_map_test.cpp scenes/scene_sponza.cpp
+  scenes/scene_san_miguel.cpp scenes/scene_test.cpp)
+target_link_libraries(rt_scenes PRIVATE rt_core rt_warnings)
+
+add_executable(render src/main.cpp)
+target_link_libraries(render PRIVATE rt_core rt_scenes rt_warnings)
+
+# ---- tests (ctest) -------------------------------------------------------------------------
+enable_testing()
+add_executable(rt_tests tests/regression_tests.cpp)
+target_link_libraries(rt_tests PRIVATE rt_core rt_scenes rt_warnings)
+add_test(NAME regression COMMAND rt_tests)
+
+# ---- CUDA -----------------------------------------------------------------------------------
 include(CheckLanguage)
 check_language(CUDA)
-
 if(CMAKE_CUDA_COMPILER)
-    enable_language(CUDA)
-    set(CMAKE_CUDA_STANDARD 17)
-    if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
-        set(CMAKE_CUDA_ARCHITECTURES 86)
-    endif()
+  enable_language(CUDA)
+  set(CMAKE_CUDA_STANDARD 17)
+  set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+    set(CMAKE_CUDA_ARCHITECTURES 86)  # your GPU; CI/release builds pass e.g. "75;86;89"
+  endif()
+  # All device code is in one .cu file, so separable compilation (-rdc) is not needed: it only
+  # blocks cross-file device inlining and adds a device-link step.
+  add_library(rt_cuda STATIC renderer/cuda/cuda_renderer.cu)
+  target_link_libraries(rt_cuda PUBLIC rt_core curand)
+  target_compile_options(rt_cuda PUBLIC
+    "$<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math;--expt-relaxed-constexpr;-lineinfo>")
 
-    set(CUDA_OPT
-        $<$<COMPILE_LANGUAGE:CUDA>:--use_fast_math --expt-relaxed-constexpr>
-        $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<CXX_COMPILER_ID:MSVC>>:/O2 /W3>
-    )
-
-    # ---- CUDA renderer -----------------------------------------------------
-    add_executable(render_cuda
-        src/main_cuda.cu
-        renderer/cuda/cuda_renderer.cu
-        ${SHARED_SOURCES}
-        ${STB_SOURCES}
-    )
-    target_include_directories(render_cuda PRIVATE .)
-    set_target_properties(render_cuda PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
-    target_compile_options(render_cuda PRIVATE ${CUDA_OPT})
-    target_link_libraries(render_cuda PRIVATE Threads::Threads curand)
-
-    add_executable(benchmark
-        src/benchmark/test.cu
-        renderer/cuda/cuda_renderer.cu
-        ${SHARED_SOURCES}
-        ${STB_SOURCES}
-    )
-    target_include_directories(benchmark PRIVATE .)
-    set_target_properties(benchmark PROPERTIES CUDA_SEPARABLE_COMPILATION ON)
-    target_compile_options(benchmark PRIVATE ${CUDA_OPT})
-    target_link_libraries(benchmark PRIVATE Threads::Threads curand)
-
-    message(STATUS "CUDA ${CMAKE_CUDA_VERSION} found — render_cuda and benchmark enabled")
-    message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
+  add_executable(render_cuda src/main_cuda.cu)
+  target_link_libraries(render_cuda PRIVATE rt_cuda rt_scenes)
+  add_executable(benchmark src/benchmark/test.cu)
+  target_link_libraries(benchmark PRIVATE rt_cuda rt_scenes)
+  message(STATUS "CUDA ${CMAKE_CUDA_COMPILER_VERSION}: render_cuda + benchmark enabled (${CMAKE_CUDA_ARCHITECTURES})")
 else()
-    message(STATUS "CUDA not found — only CPU render target built")
+  message(STATUS "CUDA not found: CPU targets only")
 endif()

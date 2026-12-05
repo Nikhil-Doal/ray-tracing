@@ -36,7 +36,7 @@ inline int register_texture(Texture *tex, std::unordered_map<Texture*, int> &tex
 
   // Only ImageTexture gets real texture data, keep SolidColor stays as solid color.
   auto *img = dynamic_cast<ImageTexture*>(tex);
-  if (!img || !img->data || img->width <= 0 || img->height <= 0) return -1;
+  if (!img || !img->data() || img->width() <= 0 || img->height() <= 0) return -1;
 
   auto it = tex_map.find(tex);
   if (it != tex_map.end()) return it->second;
@@ -46,16 +46,16 @@ inline int register_texture(Texture *tex, std::unordered_map<Texture*, int> &tex
 
   GpuTexture gt;
   gt.offset = (int64_t)(tex_data.size() / 3);  // pixel offset
-  gt.width  = img->width;
-  gt.height = img->height;
+  gt.width  = img->width();
+  gt.height = img->height();
   textures.push_back(gt);
 
   // Append raw RGB bytes.  stbi loads 3 channels (we request 3 in ImageTexture).
-  int num_pixels = img->width * img->height;
+  int num_pixels = img->width() * img->height();
   size_t byte_count = num_pixels * 3;
   size_t old_size = tex_data.size();
   tex_data.resize(old_size + byte_count);
-  std::memcpy(tex_data.data() + old_size, img->data, byte_count);
+  std::memcpy(tex_data.data() + old_size, img->data(), byte_count);
 
   return id;
 }

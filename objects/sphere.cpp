@@ -19,7 +19,7 @@ bool Sphere::hit(const Ray &ray, double t_min, double t_max, HitRecord &rec) con
     }
 
     rec.t = t;
-    rec.mat = mat;
+    rec.mat = mat.get();
     rec.point = ray.at(t);
     
     Vec3 outward_normal = (rec.point - center) / radius;
