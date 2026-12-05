@@ -53,8 +53,17 @@ jobs:
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
 
-      - name: Build CPU target
-        run: cmake --build build --target render -j
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Every header compiles on its own
+        run: |
+          for h in $(git ls-files '*.h' ':!external/*'); do
+            echo "#include \"$h\"" | g++ -std=c++17 -fsyntax-only -I. -x c++ - || exit 1
+          done
 
       - name: Verify binary
         run: test -f build/render
@@ -76,9 +85,12 @@ jobs:
       - name: Configure
         run: cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build CPU target
-        run: cmake --build build --config Release --target render -j
+      - name: Build
+        run: cmake --build build --config Release -j
 
+      - name: Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+        
       - name: Verify binary
         shell: pwsh
         run: |
