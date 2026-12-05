@@ -150,7 +150,7 @@ bool Triangle::hit(const Ray &ray, double t_min, double t_max, HitRecord &rec) c
   }
 
   rec.normal = rec.front_face ? shading_normal : shading_normal * -1;
-  rec.mat = mat;
+  rec.mat = mat.get();
 
   return true;
 }

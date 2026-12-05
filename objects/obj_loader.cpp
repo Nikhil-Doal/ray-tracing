@@ -31,13 +31,13 @@ static std::string resolve_texture_path(const std::string &dir, std::string name
 // unit-length vectors scattered around (0, 0, 1); a grayscale height map or a colour photo reused
 // as a bump map (Sponza does this) decodes to short vectors along (1, 1, 1). Checks ~4k pixels.
 static bool looks_like_normal_map(const ImageTexture &t) {
-  if (!t.data || t.width <= 0 || t.height <= 0) return false;
-  const size_t n = size_t(t.width) * size_t(t.height);
+  if (!t.data() || t.width() <= 0 || t.height() <= 0) return false;
+  const size_t n = size_t(t.width()) * size_t(t.height());
   const size_t step = std::max<size_t>(1, n / 4096);
   size_t count = 0, unit_like = 0;
   double mean_x = 0.0, mean_y = 0.0;
   for (size_t i = 0; i < n; i += step, ++count) {
-    const unsigned char *p = t.data + 3 * i;
+    const unsigned char *p = t.data() + 3 * i;
     const double x = p[0] / 127.5 - 1.0, y = p[1] / 127.5 - 1.0, z = p[2] / 127.5 - 1.0;
     const double len2 = x * x + y * y + z * z;
     if (z > 0.3 && len2 > 0.64 && len2 < 1.44) ++unit_like;  // |n| in [0.8, 1.2], facing out
