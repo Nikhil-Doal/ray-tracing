@@ -15,4 +15,5 @@ public:
 
   virtual bool scatter(const Ray &ray_in, const HitRecord &rec, Vec3 &attenuation, Ray &scattered) const override;
   Vec3 albedo_at(const HitRecord &rec) const override {return albedo->value(rec.u, rec.v, rec.point, rec.t);}
+  bool is_specular() const override { return true; }
 };

@@ -200,12 +200,7 @@ __device__ bool sphere_hit(const GpuSphere &s, const GpuRay &ray, float t_min, f
   rec.u = phi / (2.0f * GPU_PI);
   rec.v = theta / GPU_PI;
 
-  // Compute TBN from spherical parameterization
-  float sin_phi   = sinf(rec.u * 2.0f * GPU_PI - GPU_PI);
-  float cos_phi   = cosf(rec.u * 2.0f * GPU_PI - GPU_PI);
-  float sin_theta = sinf(rec.v * GPU_PI);
-
-  GpuVec3 tangent(-sin_phi * sin_theta, 0.0f, cos_phi * sin_theta);
+  GpuVec3 tangent(outward.z, 0.0f, -outward.x);  // dP/du, perpendicular to N
   float tangent_len = tangent.norm();
 
   if (tangent_len > 1e-6f) {
@@ -644,7 +639,8 @@ __device__ GpuVec3 direct_light(const GpuScene &scene, const GpuHitRecord &rec, 
     // MIS weight
     GpuRay to_light_ray{rec.point, to_light_dir};
     float bsdf_pdf = scattering_pdf(mat, rec, to_light_ray);
-    float mis = (bsdf_pdf > 0) ? power_heuristic(light_pdf, bsdf_pdf) : 1.0f;
+    const bool delta = light.type == GpuLightType::DIRECTIONAL || light.type == GpuLightType::POINT;
+    float mis = delta ? 1.0f : power_heuristic(light_pdf, bsdf_pdf);
 
     GpuVec3 contribution = emission * attenuation * (cos_theta * mis / (light_pdf * GPU_PI));
     result = result + clamp_vec(contribution, GPU_MAX_THROUGHPUT);
@@ -705,8 +701,8 @@ __device__ GpuVec3 ray_color(GpuRay ray, const GpuScene &scene, int max_depth, c
     }
 
     // NEE direct lighting at every diffuse bounce
-    if (!mat.is_transmissive) result = result + throughput * direct_light(scene, rec, ray, rng);
-    
+    const bool specular = mat.type == GpuMatType::METAL || mat.is_transmissive;
+    if (!specular) result = result + throughput * direct_light(scene, rec, ray, rng);    
     // scatter for next bounce
     GpuVec3 attenuation;
     GpuRay  scattered;
@@ -760,8 +756,8 @@ __global__ void render_kernel(float *accum, curandState *rng_states, int width, 
   // statistically independent across both pixels and batches.
   curandState rng = rng_states[pixel];
   for (int s = 0; s < batch_size; ++s) {
-    float u = (x + curand_uniform(&rng)) / (float)(width - 1);
-    float v = (y + curand_uniform(&rng)) / (float)(height - 1);
+    float u = (x + curand_uniform(&rng)) / (float)width;
+    float v = (y + curand_uniform(&rng)) / (float)height;
     GpuRay ray = get_camera_ray(camera, u, v, &rng);
     GpuVec3 color = ray_color(ray, scene, max_depth, &rng);
 

@@ -2,3 +2,5 @@ build/
 \assets/models/San_Miguel 
 # ^ too large for github
 .vscode/
+.idea/
+__MACOSX/

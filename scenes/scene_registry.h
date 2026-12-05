@@ -24,10 +24,7 @@ private:
   static std::map<std::string, SceneBuilder> &registry();
 };
 
-// Convenience macro: place at file scope in a scene_*.cpp to auto-register.
-// Usage:
-//   REGISTER_SCENE("my_scene", my_scene_function);
-#define REGISTER_SCENE(name, func) \
-  static struct _SceneReg_##__LINE__ { \
-    _SceneReg_##__LINE__() { SceneRegistry::add(name, func); } \
-  } _scene_reg_instance_##__LINE__;
+// implement automatic scene registration
+#define RT_CONCAT_IMPL(a, b) a##b
+#define RT_CONCAT(a, b) RT_CONCAT_IMPL(a, b)
+#define REGISTER_SCENE(name, func) [[maybe_unused]] static const bool RT_CONCAT(rt_scene_registered_, __COUNTER__) = (SceneRegistry::add((name), (func)), true)

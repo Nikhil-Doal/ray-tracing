@@ -45,7 +45,7 @@ inline int register_texture(Texture *tex, std::unordered_map<Texture*, int> &tex
   tex_map[tex] = id;
 
   GpuTexture gt;
-  gt.offset = (int)(tex_data.size() / 3);  // pixel offset
+  gt.offset = (int64_t)(tex_data.size() / 3);  // pixel offset
   gt.width  = img->width;
   gt.height = img->height;
   textures.push_back(gt);

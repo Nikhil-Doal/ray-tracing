@@ -19,6 +19,7 @@ public:
   virtual bool is_transmissive() const { return false; }
   virtual bool is_emissive() const { return false; }
   virtual Vec3 albedo_at(const HitRecord &rec) const { return Vec3(1,1,1); }
+  virtual bool is_specular() const { return false; }
 
   void set_normal_map(std::shared_ptr<Texture> nm, double strength = 1.0) {
     normal_map = nm;

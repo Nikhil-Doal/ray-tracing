@@ -1,27 +1,33 @@
 #include "area_light.h"
+#include <cmath>
+#include <algorithm>
 
 SphereAreaLight::SphereAreaLight(const Vec3 &center, double radius, const Vec3 &color, double intensity) : center(center), radius(radius), color(color), intensity(intensity) {}
 
 LightSample SphereAreaLight::sample(const Vec3 &from) const {
-  // sample a random point on the sphere surface
-  Vec3 rand_dir = random_in_unit_sphere().normalize();
-  Vec3 point_on_light = center + rand_dir * radius;
+  // sample a random point on the sphere surface - sample cone of directions which is visble (subtended by sphere)
+  LightSample ls {};
+  const Vec3 pc = center - from;
+  const double d2 = pc.dot(pc);
+  if (d2 <= radius * radius) { ls.pdf = 0.0; return ls; } // inside light
+  const double d = std::sqrt(d2);
+  const double sin2 = radius * radius / d2;
+  const double one_minus_cos_max = sin2 / (1.0 + std::sqrt(std::max(0.0, 1.0 - sin2)));
+  const double omc = random_double() * one_minus_cos_max;
+  const double cos_t = 1.0 - omc;
+  const double sin_t = std::sqrt(std::max(0.0, omc * (2.0 - omc)));  
+  const double phi = 2.0 * PI * random_double();
+  ONB onb;
+  onb.build_from_w(pc / d);
+  const Vec3 wi = onb.local(Vec3(sin_t * std::cos(phi), sin_t * std::sin(phi), cos_t));
 
-  Vec3 to_light = point_on_light - from;
-  double dist2 = to_light.dot(to_light);
-  double dist = sqrt(dist2);
-  Vec3 to_light_dir = to_light / dist;
-
-  // pdf in solid angle = dist² / (cos_theta_light * area)
-  double cos_theta_light = fabs(rand_dir.dot(to_light_dir * -1));
-  double area = 4.0 * PI * radius * radius;
-  double pdf_val = (cos_theta_light < 1e-6) ? 0.0 : dist2 / (cos_theta_light * area);
-
-  LightSample ls;
-  ls.point = point_on_light;
-  ls.normal = rand_dir;
+  const Vec3 oc = from - center;
+  const double b = oc.dot(wi), c = oc.dot(oc) - radius * radius;
+  const double t = -b - std::sqrt(std::max(0.0, b * b - c));
+  ls.point = from + wi * t;
+  ls.normal = (ls.point - center) / radius;
   ls.emission = color * intensity;
-  ls.pdf = pdf_val;
+  ls.pdf = 1.0 / (2.0 * PI * one_minus_cos_max);  // solid angle, matches pdf() below
   return ls;
 }
 
@@ -38,10 +44,8 @@ double SphereAreaLight::pdf(const Vec3 &from, const Vec3 &dir) const {
   double discriminant = b*b - a*c;
   if (discriminant < 0) return 0.0;
 
-  // solid angle pdf
-  double val = 1.0 - radius*radius / oc.dot(oc);
-  if (val <= 0) return 0.0; // inside or on sphere surface
-  double cos_theta_max = sqrt(val);
-  double solid_angle = 2.0 * PI * (1.0 - cos_theta_max);
-  return 1.0 / solid_angle;
+  const double d2 = oc.dot(oc);
+  if (d2 <= radius * radius) return 0.0;  // inside the light
+  const double sin2 = radius * radius / d2;
+  return 1.0 / (2.0 * PI * sin2 / (1.0 + std::sqrt(1.0 - sin2)));
 }
