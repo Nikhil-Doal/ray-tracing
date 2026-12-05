@@ -3,8 +3,53 @@
 #include <fstream>
 #include <map>
 #include <sstream>
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+#include <filesystem>
+#include <cmath>
 
-std::vector <std::shared_ptr<Triangle>> load_obj_triangle(const std::string &path, std::shared_ptr<Material> default_mat, double scale, Vec3 offset) {
+static std::string resolve_texture_path(const std::string &dir, std::string name) {
+  namespace fs = std::filesystem;
+  std::replace(name.begin(), name.end(), '\\', '/');
+  const fs::path p = fs::path(dir) / name;
+  std::error_code ec;
+  if (fs::exists(p, ec)) return p.string();
+  auto lower = [](std::string s) {
+    for (char &c : s) c = char(std::tolower(static_cast<unsigned char>(c)));
+    return s;
+  };
+  const std::string want = lower(p.filename().string());
+  for (const auto &entry : fs::directory_iterator(p.parent_path(), ec))
+    if (lower(entry.path().filename().string()) == want) return entry.path().string();
+  std::cerr << "texture not found: " << p << "\n";
+  return p.string();
+}
+
+// Decode each sampled pixel as a tangent-space normal n = 2c - 1. A real normal map decodes to
+// unit-length vectors scattered around (0, 0, 1); a grayscale height map or a colour photo reused
+// as a bump map (Sponza does this) decodes to short vectors along (1, 1, 1). Checks ~4k pixels.
+static bool looks_like_normal_map(const ImageTexture &t) {
+  if (!t.data || t.width <= 0 || t.height <= 0) return false;
+  const size_t n = size_t(t.width) * size_t(t.height);
+  const size_t step = std::max<size_t>(1, n / 4096);
+  size_t count = 0, unit_like = 0;
+  double mean_x = 0.0, mean_y = 0.0;
+  for (size_t i = 0; i < n; i += step, ++count) {
+    const unsigned char *p = t.data + 3 * i;
+    const double x = p[0] / 127.5 - 1.0, y = p[1] / 127.5 - 1.0, z = p[2] / 127.5 - 1.0;
+    const double len2 = x * x + y * y + z * z;
+    if (z > 0.3 && len2 > 0.64 && len2 < 1.44) ++unit_like;  // |n| in [0.8, 1.2], facing out
+    mean_x += x;
+    mean_y += y;
+  }
+  if (count == 0) return false;
+  mean_x /= count;
+  mean_y /= count;
+  return unit_like > 0.9 * count && std::abs(mean_x) < 0.25 && std::abs(mean_y) < 0.25;
+}
+
+std::vector <std::shared_ptr<Triangle>> load_obj_triangle(const std::string &path, std::shared_ptr<Material> default_mat, double scale, Vec3 offset, double bump_height) {
   std::vector<std::shared_ptr<Triangle>> triangles;
   tinyobj::attrib_t attrib;
   std::vector<tinyobj::shape_t> shapes;
@@ -75,16 +120,15 @@ std::vector <std::shared_ptr<Triangle>> load_obj_triangle(const std::string &pat
   std::vector<std::shared_ptr<Material>> mats;
   for (const auto &m : materials) {
     std::shared_ptr<Texture> tex;
-    if (!m.diffuse_texname.empty()) tex = std::make_shared<ImageTexture>(dir + m.diffuse_texname);
+    if (!m.diffuse_texname.empty()) tex = std::make_shared<ImageTexture>(resolve_texture_path(dir, m.diffuse_texname));
     else tex = std::make_shared<SolidColor>(Vec3(m.diffuse[0], m.diffuse[1], m.diffuse[2]));
-    
-    // normal map texture (from MTL "norm" or "map_bump" / "bump" directive)
-    std::shared_ptr<Texture> normal_tex;
+
+    std::shared_ptr<ImageTexture> normal_tex, bump_tex;
     if (!m.normal_texname.empty()) {
-      normal_tex = std::make_shared<ImageTexture>(dir + m.normal_texname, true);  // linear
+      normal_tex = std::make_shared<ImageTexture>(resolve_texture_path(dir, m.normal_texname), /*linear=*/true);
     } else if (!m.bump_texname.empty()) {
-      // many models store normal maps under bump_texname
-      normal_tex = std::make_shared<ImageTexture>(dir + m.bump_texname, true);  // linear
+      auto tex = std::make_shared<ImageTexture>(resolve_texture_path(dir, m.bump_texname), /*linear=*/true);
+      (looks_like_normal_map(*tex) ? normal_tex : bump_tex) = tex;
     }
  
     std::shared_ptr<Material> mat_ptr;
@@ -110,11 +154,10 @@ std::vector <std::shared_ptr<Triangle>> load_obj_triangle(const std::string &pat
     }
 
     // attach normal map if found
-    if (normal_tex) {
-      mat_ptr->set_normal_map(normal_tex);
-    }
+    if (normal_tex) mat_ptr->set_normal_map(normal_tex);
+    if (bump_tex) mat_ptr->set_bump_map(bump_tex, bump_height * m.bump_texopt.bump_multiplier); 
     mats.push_back(mat_ptr);
-  }  
+}  
 
   std::cout << "OBJ loaded: " << shapes.size() << " shapes, " << mats.size() << " materials, "
             << attrib.vertices.size()/3 << " verts\n";

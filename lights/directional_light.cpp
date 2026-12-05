@@ -4,7 +4,7 @@ DirectionalLight::DirectionalLight(const Vec3 &dir, const Vec3 &col, double inte
 
 LightSample DirectionalLight::sample(const Vec3 &from) const{
   LightSample ls;
-  ls.point = from + direction * 1e6;
+  ls.point = from - direction * 1e6;
   ls.normal = direction * -1;
   ls.emission = color * intensity;
   ls.pdf = 1.0;

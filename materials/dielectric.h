@@ -13,4 +13,5 @@ public:
   virtual bool scatter(const Ray &ray_in, const HitRecord &rec, Vec3 &attenuation, Ray &scattered) const override;
   bool is_transmissive() const override { return true; }
   inline Vec3 albedo_at(const HitRecord &rec) const override {return tint ? tint->value(rec.u, rec.v, rec.point, rec.t) : Vec3(1,1,1);}
+  bool is_specular() const override { return true; }
 };

@@ -84,7 +84,7 @@ inline Vec3 direct_light(const Ray &ray_in, const HitRecord &rec, const Hittable
 
     // for delta lights (point/directional), bsdf_pdf = 0 so weight = 1 (only nee can sample)
     // for area lights, both are nonzero so MIS balance
-    double mis_weight = (bsdf_pdf > 0) ? power_heuristic(light_pdf, bsdf_pdf) : 1.0;
+    double mis_weight = light->is_delta() ? 1.0 : power_heuristic(light_pdf, bsdf_pdf);
 
     Vec3 contribution = ls.emission * attenuation * (1.0 / PI) * cos_theta * mis_weight / light_pdf;
     direct = direct + clamp_vec(contribution, MAX_THROUGHPUT);
@@ -126,7 +126,7 @@ inline Vec3 ray_color(const Ray &r, const Hittable &world, const LightList &ligh
     Vec3 result(0,0,0);
 
     // do NEE at every diffuse bounce
-    if (!rec.mat->is_transmissive()) result = result + direct_light(r, rec, world, lights);
+    if (!rec.mat->is_specular()) result = result + direct_light(r, rec, world, lights);
     double bsdf_pdf = rec.mat->scattering_pdf(r, rec, scattered);
 
     if (bsdf_pdf <= 0) {

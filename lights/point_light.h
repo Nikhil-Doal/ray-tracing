@@ -12,5 +12,6 @@ public:
   LightSample sample(const Vec3 &from) const override;
   Vec3 emission(const Vec3 &from, const Vec3 &dir) const override;
   double pdf(const Vec3 &from, const Vec3 &dir) const override;
+  bool is_delta() const override { return true; }
 };
 

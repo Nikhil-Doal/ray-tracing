@@ -16,4 +16,5 @@ public:
   virtual Vec3 emission(const Vec3 &from, const Vec3 &dir) const = 0;
   virtual double pdf(const Vec3 &from, const Vec3 &dir) const = 0;
   virtual ~Light() = default;
+  virtual bool is_delta() const { return false; };
 };

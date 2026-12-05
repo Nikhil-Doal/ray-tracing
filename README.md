@@ -1,5 +1,11 @@
 # Physically Based Path Tracer
 
+[![CI](https://github.com/Nikhil-Doal/ray-tracing/actions/workflows/ci.yml/badge.svg)](https://github.com/Nikhil-Doal/ray-tracing/actions/workflows/ci.yml)
+[![Release](https://github.com/Nikhil-Doal/ray-tracing/actions/workflows/release.yml/badge.svg)](https://github.com/Nikhil-Doal/ray-tracing/actions/workflows/release.yml)
+[![Latest Release](https://img.shields.io/github/v/release/Nikhil-Doal/ray-tracing)](https://github.com/Nikhil-Doal/ray-tracing/releases)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17)
+[![CUDA](https://img.shields.io/badge/CUDA-12.5-76B900.svg?logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda-toolkit)
+
 A high-performance, physically-based path tracer written in C++ with CUDA GPU acceleration. The renderer supports large scale triangle meshes, HDR environment lighting, physically-based materials, and progressive rendering. Benchmarked results can be found [here](https://github.com/Nikhil-Doal/ray-tracing?tab=readme-ov-file#benchmarking-and-performance).
 
 The system consists of two separate paths: a multithreaded CPU backend and a CUDA GPU backend, both sharing a common scene description, material model, and BVH acceleration structure. Both paths produce equivalent output, allowing for flexibility across hardware configurations.
