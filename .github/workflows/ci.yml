@@ -90,7 +90,7 @@ jobs:
 
       - name: Tests
         run: ctest --test-dir build -C Release --output-on-failure
-        
+
       - name: Verify binary
         shell: pwsh
         run: |
@@ -104,7 +104,7 @@ jobs:
   # ────────────────────────────────────────────────────────────────
   cuda-linux:
     name: CUDA Linux (build-only)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

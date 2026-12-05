@@ -28,7 +28,7 @@ bool Plane::hit(const Ray &ray, double t_min, double t_max, HitRecord &rec) cons
 
   rec.t = t;
   rec.point = ray.at(t);
-  rec.mat = mat;
+  rec.mat = mat.get();
   rec.set_face_normal(ray, normal);
   return true;
 }
