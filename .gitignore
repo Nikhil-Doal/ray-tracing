@@ -3,3 +3,4 @@ build/
 # ^ too large for github
 .vscode/
 .idea/
+__MACOSX/
