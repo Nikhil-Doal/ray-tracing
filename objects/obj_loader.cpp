@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <cmath>
+#include "../materials/diffuse_light.h"
 
 static std::string resolve_texture_path(const std::string &dir, std::string name) {
   namespace fs = std::filesystem;
@@ -133,8 +134,12 @@ std::vector <std::shared_ptr<Triangle>> load_obj_triangle(const std::string &pat
  
     std::shared_ptr<Material> mat_ptr;
 
-    // check for metal (illum model 3 = mirror)
-    if (m.illum == 3) {
+    const bool has_ke = m.emission[0] > 0 || m.emission[1] > 0 || m.emission[2] > 0;
+    if (!m.emissive_texname.empty()) {
+      mat_ptr = std::make_shared<DiffuseLight>(std::make_shared<ImageTexture>(resolve_texture_path(dir, m.emissive_texname)));
+    } else if (has_ke) {
+      mat_ptr = std::make_shared<DiffuseLight>(Vec3(m.emission[0], m.emission[1], m.emission[2]));
+    } else if (m.illum == 3) {  // metal (illum model 3 = mirror)
       double fuzz = 1.0 - m.shininess / 1000.0;
       mat_ptr = std::make_shared<Metal>(tex, fuzz);
     } else if (m.illum == 5 || m.illum == 7) {

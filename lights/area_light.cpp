@@ -14,7 +14,9 @@ LightSample SphereAreaLight::sample(const Vec3 &from) const {
   const double sin2 = radius * radius / d2;
   const double one_minus_cos_max = sin2 / (1.0 + std::sqrt(std::max(0.0, 1.0 - sin2)));
   const double omc = random_double() * one_minus_cos_max;
-  const double cos_t = 1.0 - omc, sin_t = std::sqrt(std::max(0.0, omc * (2.0 - omc)));  const double phi = 2.0 * PI * random_double();
+  const double cos_t = 1.0 - omc;
+  const double sin_t = std::sqrt(std::max(0.0, omc * (2.0 - omc)));  
+  const double phi = 2.0 * PI * random_double();
   ONB onb;
   onb.build_from_w(pc / d);
   const Vec3 wi = onb.local(Vec3(sin_t * std::cos(phi), sin_t * std::sin(phi), cos_t));

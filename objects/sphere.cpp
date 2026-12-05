@@ -26,16 +26,10 @@ bool Sphere::hit(const Ray &ray, double t_min, double t_max, HitRecord &rec) con
     rec.set_face_normal(ray, outward_normal);
     get_sphere_uv(outward_normal, rec.u, rec.v);
 
-    double phi   = rec.u * 2.0 * PI - PI;   // atan2(-z, x) + PI was used in get_sphere_uv
-    double theta = rec.v * PI;                // acos(-y) was used
- 
-    double sin_phi   = sin(phi);
-    double cos_phi   = cos(phi);
-    double sin_theta = sin(theta);
-    double cos_theta = cos(theta);
- 
-    // Tangent (dP/dphi direction, normalized)
-    Vec3 tangent(-sin_phi * sin_theta, 0.0, cos_phi * sin_theta);
+    // dP/du for u = (atan2(-z, x) + pi) / 2pi is proportional to (n.z, 0, -n.x): exactly
+    // perpendicular to N, and no trig.
+    Vec3 tangent(outward_normal.z, 0.0, -outward_normal.x);
+    
     double tangent_len = tangent.norm();
  
     if (tangent_len > 1e-6) {

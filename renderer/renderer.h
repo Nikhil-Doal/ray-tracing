@@ -82,8 +82,7 @@ inline Vec3 direct_light(const Ray &ray_in, const HitRecord &rec, const Hittable
     double bsdf_pdf = rec.mat->scattering_pdf(ray_in, rec, to_light_ray);
     double light_pdf = ls.pdf;
 
-    // for delta lights (point/directional), bsdf_pdf = 0 so weight = 1 (only nee can sample)
-    // for area lights, both are nonzero so MIS balance
+    // Delta lights can only be reached by NEE, so their MIS weight is exactly 1.
     double mis_weight = light->is_delta() ? 1.0 : power_heuristic(light_pdf, bsdf_pdf);
 
     Vec3 contribution = ls.emission * attenuation * (1.0 / PI) * cos_theta * mis_weight / light_pdf;
@@ -105,7 +104,7 @@ inline Vec3 ray_color(const Ray &r, const Hittable &world, const LightList &ligh
 
   HitRecord rec;
 
-  if (world.hit(r, 0.001, 1000, rec)) {
+  if (world.hit(r, 0.001, 1e30, rec)) {
     Ray scattered;
     Vec3 attenuation;
 
@@ -150,8 +149,8 @@ inline void render_rows(int start_row, int end_row, int width, int height, int s
     for (int i = 0; i < width; ++i) {
       Vec3 pixel_color(0,0,0);
       for (int k = 0; k < samples_per_pixel; ++k) {
-        double u = (i + random_double()) / (width - 1);
-        double v = (j + random_double()) / (height - 1);
+        double u = (i + random_double()) / width;
+        double v = (j + random_double()) / height;
         Ray ray = camera.get_ray(u, v);
         Vec3 sample = ray_color(ray, world, lights, max_depth, -1.0);
         sample = clamp_vec(sample, MAX_THROUGHPUT);
@@ -167,8 +166,8 @@ inline void render_tile(const Tile &tile, int img_width, int img_height, int max
   for (int j = tile.y; j < tile.y + tile.h; ++j) {
     for (int i = tile.x; i < tile.x + tile.w; ++i) {
       if (i >= img_width || j >= img_height) continue;
-      double u = (i + random_double()) / (img_width - 1);
-      double v = (j + random_double()) / (img_height - 1);
+      double u = (i + random_double()) / img_width;
+      double v = (j + random_double()) / img_height;
       Ray ray = camera.get_ray(u, v);
       Vec3 sample = ray_color(ray, world, lights, max_depth, -1.0);
       sample = clamp_vec(sample, MAX_THROUGHPUT);
@@ -189,7 +188,7 @@ inline void render_image(int width, int height, int samples_per_pixel, int max_d
   std::atomic<int> next_tile{0};
   int total_tiles = (int)tiles.size();
   
-  int thread_count = std::thread::hardware_concurrency();
+  int thread_count = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));  // may return 0
   std::vector<std::thread> threads;
 
   for (int t = 0; t < thread_count; ++t) {

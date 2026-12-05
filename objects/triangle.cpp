@@ -3,9 +3,9 @@
 #include <iostream>
 
 // triangle.cpp
-Triangle::Triangle(Vec3 a, Vec3 b, Vec3 c, std::shared_ptr<Material> mat, Vec3 uv0, Vec3 uv1, Vec3 uv2) : v0(a), v1(b), v2(c), mat(mat), uv0(uv0), uv1(uv1), uv2(uv2), has_vertex_normals(false) {}
+Triangle::Triangle(Vec3 a, Vec3 b, Vec3 c, std::shared_ptr<Material> mat, Vec3 uv0, Vec3 uv1, Vec3 uv2) : v0(a), v1(b), v2(c), uv0(uv0), uv1(uv1), uv2(uv2), has_vertex_normals(false), mat(mat) {}
 
-Triangle::Triangle(Vec3 a, Vec3 b, Vec3 c, std::shared_ptr<Material> mat, Vec3 uv0, Vec3 uv1, Vec3 uv2, Vec3 n0, Vec3 n1, Vec3 n2) : v0(a), v1(b), v2(c), mat(mat), uv0(uv0), uv1(uv1), uv2(uv2), n0(n0), n1(n1), n2(n2), has_vertex_normals(true) {}
+Triangle::Triangle(Vec3 a, Vec3 b, Vec3 c, std::shared_ptr<Material> mat, Vec3 uv0, Vec3 uv1, Vec3 uv2, Vec3 n0, Vec3 n1, Vec3 n2) : v0(a), v1(b), v2(c), uv0(uv0), uv1(uv1), uv2(uv2), n0(n0), n1(n1), n2(n2), has_vertex_normals(true), mat(mat) {}
 
 static double sample_height(const std::shared_ptr<Texture> &tex, double u, double v, const Vec3 &point) {
   Vec3 c = tex->value(u, v, point);

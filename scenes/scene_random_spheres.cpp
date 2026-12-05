@@ -1,3 +1,5 @@
+#include <random>
+
 #include "scene_registry.h"
 #include "../objects/sphere.h"
 #include "../materials/lambertian.h"
@@ -35,19 +37,27 @@ static SceneDesc build_random_spheres() {
       Vec3(0, -1000, 0), 1000,
       std::make_shared<Lambertian>(std::make_shared<SolidColor>(Vec3(0.5, 0.5, 0.5)))));
 
+  std::mt19937 rng(42);
+  auto rnd = [&rng] { return rng() / 4294967296.0; };  // uniform in [0, 1)
+  auto rnd_vec = [&](double lo, double hi) {
+    const double x = rnd(), y = rnd(), z = rnd();
+    return Vec3(lo + (hi - lo) * x, lo + (hi - lo) * y, lo + (hi - lo) * z);
+  };
+
   for (int a = -11; a < 11; ++a) {
     for (int b = -11; b < 11; ++b) {
-      double choose_mat = random_double();
-      Vec3 center(a + 0.9 * random_double(), 0.2, b + 0.9 * random_double());
+      const double choose_mat = rnd();
+      const double jx = rnd(), jz = rnd();
+      Vec3 center(a + 0.9 * jx, 0.2, b + 0.9 * jz);
 
       if ((center - Vec3(4, 0.2, 0)).norm() > 0.9) {
         std::shared_ptr<Material> mat;
         if (choose_mat < 0.8) {
-          Vec3 albedo = Vec3::random() * Vec3::random();
-          mat = std::make_shared<Lambertian>(std::make_shared<SolidColor>(albedo));
+          const Vec3 c1 = rnd_vec(0, 1), c2 = rnd_vec(0, 1);
+          mat = std::make_shared<Lambertian>(std::make_shared<SolidColor>(c1 * c2));
         } else if (choose_mat < 0.95) {
-          Vec3 albedo = Vec3::random(0.5, 1);
-          double fuzz = random_double() * 0.5;
+          const Vec3 albedo = rnd_vec(0.5, 1);
+          const double fuzz = rnd() * 0.5;
           mat = std::make_shared<Metal>(std::make_shared<SolidColor>(albedo), fuzz);
         } else {
           mat = std::make_shared<Dielectric>(1.5);
@@ -56,7 +66,7 @@ static SceneDesc build_random_spheres() {
       }
     }
   }
-
+  
   // Three hero spheres
   scene.world.add(std::make_shared<Sphere>(
       Vec3(0, 1, 0), 1.0, std::make_shared<Dielectric>(1.5)));

@@ -38,7 +38,7 @@ struct GpuRay {
 // texture struct
 struct GpuTexture
 {
-  int offset;
+  int64_t offset;
   int width;
   int height;
 };
