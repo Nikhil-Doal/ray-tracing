@@ -1,6 +1,10 @@
 // CPU path entry point
-// Usage: ./render [scene_name] [output_path]
+// Usage: ./render [scene_name] [output_path] [--spp N] [--size WxH] [--depth N]
+// The flags override the scene's own settings, for quick previews and benchmarks.
 
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -14,8 +18,31 @@
 #include "../scenes/scene_registry.h"
 
 int main(int argc, char *argv[]) {
-  std::string scene_name  = (argc > 1) ? argv[1] : "random_spheres";
-  std::string output_path = (argc > 2) ? argv[2] : "../../image.png";
+  // Flags can go anywhere; everything else is positional (scene name, then output path).
+  std::vector<std::string> positional;
+  int spp_override = 0, depth_override = 0, width_override = 0, height_override = 0;
+  for (int i = 1; i < argc; ++i) {
+    const std::string arg = argv[i];
+    const bool has_value = i + 1 < argc;
+    if (arg == "--spp" && has_value) {
+      spp_override = std::atoi(argv[++i]);
+    } else if (arg == "--depth" && has_value) {
+      depth_override = std::atoi(argv[++i]);
+    } else if (arg == "--size" && has_value) {
+      if (std::sscanf(argv[++i], "%dx%d", &width_override, &height_override) != 2) {
+        std::cerr << "--size expects WIDTHxHEIGHT, e.g. --size 640x360\n";
+        return 1;
+      }
+    } else if (arg.rfind("--", 0) == 0) {
+      std::cerr << "Unknown or incomplete option: " << arg << "\n"
+                << "Usage: render [scene] [output.png] [--spp N] [--size WxH] [--depth N]\n";
+      return 1;
+    } else {
+      positional.push_back(arg);
+    }
+  }
+  const std::string scene_name  = positional.size() > 0 ? positional[0] : "random_spheres";
+  const std::string output_path = positional.size() > 1 ? positional[1] : "../../image.png";
 
   std::cout << "Available scenes:";
   for (auto &s : SceneRegistry::list()) std::cout << " " << s;
@@ -42,6 +69,14 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  // Apply overrides before the camera is built: its aspect ratio comes from width / height.
+  if (spp_override > 0) desc.samples_per_pixel = spp_override;
+  if (depth_override > 0) desc.max_depth = depth_override;
+  if (width_override > 0 && height_override > 0) {
+    desc.width = width_override;
+    desc.height = height_override;
+  }
+
   auto bvh = desc.build_bvh();
   Camera camera = desc.build_camera();
 
@@ -52,9 +87,12 @@ int main(int argc, char *argv[]) {
   std::cout << "Rendering " << W << "x" << H << " @ " << spp << " spp, depth " << desc.max_depth << "\n";
 
   std::vector<Vec3> framebuffer(W * H);
+  const auto start = std::chrono::steady_clock::now();
   render_image(W, H, spp, desc.max_depth, camera, *bvh, desc.lights, framebuffer);
+  const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
   save_png(output_path, W, H, framebuffer, spp);
 
+  std::cout << "Rendered in " << seconds << " s\n";
   std::cout << "Saved " << output_path << "\n";
   return 0;
 }
