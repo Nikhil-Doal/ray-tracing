@@ -42,7 +42,7 @@ target_link_libraries(rt_thirdparty PRIVATE rt_options)
 # ---- core: compiled ONCE and linked by every executable (it used to be compiled 3 times) ----
 add_library(rt_core STATIC
   core/camera.cpp core/ray.cpp
-  objects/sphere.cpp objects/triangle.cpp objects/plane.cpp objects/bvh_node.cpp
+  objects/sphere.cpp objects/triangle.cpp objects/plane.cpp objects/bvh.cpp
   objects/hittable_list.cpp objects/obj_loader.cpp
   materials/lambertian.cpp materials/metal.cpp materials/dielectric.cpp materials/glossy.cpp
   textures/image_texture.cpp
@@ -66,6 +66,9 @@ enable_testing()
 add_executable(rt_tests tests/regression_tests.cpp)
 target_link_libraries(rt_tests PRIVATE rt_core rt_scenes rt_warnings)
 add_test(NAME regression COMMAND rt_tests)
+add_executable(rt_bvh_tests tests/bvh_tests.cpp)
+target_link_libraries(rt_bvh_tests PRIVATE rt_core rt_warnings)
+add_test(NAME bvh COMMAND rt_bvh_tests)
 
 # ---- CUDA -----------------------------------------------------------------------------------
 include(CheckLanguage)

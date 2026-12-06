@@ -4,8 +4,11 @@
 #include <unordered_map>
 #include <cstring>
 #include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <limits>
 #include "../../core/hittable.h"
-#include "../../objects/bvh_node.h"
+#include "../../objects/bvh.h"
 #include "../../objects/hittable_list.h"
 #include "../../objects/sphere.h"
 #include "../../objects/triangle.h"
@@ -156,10 +159,9 @@ inline int get_or_add_material(Material *mat, std::unordered_map<Material*, int>
 // Recursively collect all primitives frm CPU hittable tree into flat array handling BVHNode, HittableList, Sphere, Triangle
 inline void collect_primitives(const Hittable *node, std::vector<GpuPrimitive> &primitives, std::unordered_map<Material*, int> &mat_map, std::vector<GpuMaterial> &mats, std::unordered_map<Texture*, int>  &tex_map, std::vector<GpuTexture> &textures, std::vector<unsigned char> &tex_data) {
   if (!node) return;
-  if (auto *bvh = dynamic_cast<const BVHNode*>(node)) {
-    collect_primitives(bvh->left.get(), primitives, mat_map, mats, tex_map, textures, tex_data);
-    if (bvh->right.get() != bvh->left.get())
-      collect_primitives(bvh->right.get(), primitives, mat_map, mats, tex_map, textures, tex_data);
+  if (auto *bvh = dynamic_cast<const BVH*>(node)) {
+    for (auto &obj : bvh->primitives()) collect_primitives(obj.get(), primitives, mat_map, mats, tex_map, textures, tex_data);
+    for (auto &obj : bvh->unbounded())  collect_primitives(obj.get(), primitives, mat_map, mats, tex_map, textures, tex_data);
   }
   else if (auto *list = dynamic_cast<const HittableList*>(node)) {
     for (auto &obj : list -> objects) collect_primitives(obj.get(), primitives, mat_map, mats, tex_map, textures, tex_data);
@@ -199,73 +201,55 @@ inline void collect_primitives(const Hittable *node, std::vector<GpuPrimitive> &
   // skipping plane as difficult to handle infinite distance : use 2 triangles instead
 }
 
-inline int build_flat_bvh_recursive(std::vector<GpuPrimitive> &primitives, std::vector<GpuBVHNode> &nodes, int start, int end) {
-  int index = (int)nodes.size();
-  nodes.push_back({}); // nothing but reserving a space
-
-  GpuBVHNode &node = nodes[index];
-
-  // compute the AABB over primitives from start to end
-  node.aabb_min = {1e30f, 1e30f, 1e30f};
-  node.aabb_max = {-1e30f, -1e30f, -1e30f};
-
-  for (int i = start; i < end; ++i) {
-    const GpuPrimitive &p = primitives[i];
-    if (p.type == GpuGeomType::SPHERE) {
-      float r = p.sphere.radius;
-      node.aabb_min.x = fminf(node.aabb_min.x, p.sphere.center.x - r);
-      node.aabb_min.y = fminf(node.aabb_min.y, p.sphere.center.y - r);
-      node.aabb_min.z = fminf(node.aabb_min.z, p.sphere.center.z - r);
-      node.aabb_max.x = fmaxf(node.aabb_max.x, p.sphere.center.x + r);
-      node.aabb_max.y = fmaxf(node.aabb_max.y, p.sphere.center.y + r);
-      node.aabb_max.z = fmaxf(node.aabb_max.z, p.sphere.center.z + r);
-    } else {
-      const GpuTriangle &t = p.triangle;
-      node.aabb_min.x = fminf(fminf(node.aabb_min.x, t.v0.x), fminf(t.v1.x, t.v2.x));
-      node.aabb_min.y = fminf(fminf(node.aabb_min.y, t.v0.y), fminf(t.v1.y, t.v2.y));
-      node.aabb_min.z = fminf(fminf(node.aabb_min.z, t.v0.z), fminf(t.v1.z, t.v2.z));
-      node.aabb_max.x = fmaxf(fmaxf(node.aabb_max.x, t.v0.x), fmaxf(t.v1.x, t.v2.x));
-      node.aabb_max.y = fmaxf(fmaxf(node.aabb_max.y, t.v0.y), fmaxf(t.v1.y, t.v2.y));
-      node.aabb_max.z = fmaxf(fmaxf(node.aabb_max.z, t.v0.z), fmaxf(t.v1.z, t.v2.z));
-    }
+// World-space bounds of a GPU primitive, computed from the float data the GPU intersects.
+inline AABB gpu_primitive_box(const GpuPrimitive &p) {
+  if (p.type == GpuGeomType::SPHERE) {
+    const GpuVec3 &c = p.sphere.center;
+    const double r = p.sphere.radius;
+    return AABB(Vec3(c.x - r, c.y - r, c.z - r), Vec3(c.x + r, c.y + r, c.z + r));
   }
-
-  const float PAD = 1e-3f;
-  if (node.aabb_max.x - node.aabb_min.x < PAD) { node.aabb_min.x -= PAD; node.aabb_max.x += PAD; }
-  if (node.aabb_max.y - node.aabb_min.y < PAD) { node.aabb_min.y -= PAD; node.aabb_max.y += PAD; }
-  if (node.aabb_max.z - node.aabb_min.z < PAD) { node.aabb_min.z -= PAD; node.aabb_max.z += PAD; }
-
-  const int LEAF_SIZE = 4;
-  if (end - start <= LEAF_SIZE) { // leafs
-    node.left = node.right = -1;
-    node.prim_start = start;
-    node.prim_count = end - start;
-  } else {
-    node.prim_count = 0;
-    // split along the longest axis 
-    GpuVec3 extent = node.aabb_max - node.aabb_min;
-    int axis = 0;
-    if (extent.y > extent.x) axis = 1;
-    if (extent.z > (axis==0 ? extent.x : extent.y)) axis = 2;
-
-    int mid = (start + end) / 2;
-    // sort along chosen axis created by centeroid
-    std::nth_element(primitives.begin() + start, primitives.begin() + mid, primitives.begin() + end, [axis](const GpuPrimitive &a, const GpuPrimitive &b) {
-        float ca =(a.type == GpuGeomType::SPHERE) ? a.sphere.center[axis] : (a.triangle.v0[axis] + a.triangle.v1[axis] + a.triangle.v2[axis]) / 3.0f;
-        float cb =(b.type == GpuGeomType::SPHERE) ? b.sphere.center[axis] : (b.triangle.v0[axis] + b.triangle.v1[axis] + b.triangle.v2[axis]) / 3.0f;
-        return ca < cb;
-    });
-
-    //building childern, since vector can reallocate, we use indexes instead of addresses (pass by ref) after recursive call
-    int left_index = build_flat_bvh_recursive(primitives, nodes, start, mid);
-    int right_index = build_flat_bvh_recursive(primitives, nodes, mid, end);
-
-    nodes[index].left = left_index;
-    nodes[index].right = right_index;
-  }
-  return index;
+  AABB box = AABB::empty();
+  box.grow(Vec3(p.triangle.v0.x, p.triangle.v0.y, p.triangle.v0.z));
+  box.grow(Vec3(p.triangle.v1.x, p.triangle.v1.y, p.triangle.v1.z));
+  box.grow(Vec3(p.triangle.v2.x, p.triangle.v2.y, p.triangle.v2.z));
+  return box;
 }
 
+// double -> float rounded outward, so the float box still contains everything the double one did
+inline float round_down(double v) {
+  const float f = (float)v;
+  return (double)f > v ? std::nextafter(f, -std::numeric_limits<float>::infinity()) : f;
+}
+inline float round_up(double v) {
+  const float f = (float)v;
+  return (double)f < v ? std::nextafter(f, std::numeric_limits<float>::infinity()) : f;
+}
+
+// One node of the shared SAH tree, in the layout the GPU traversal reads.
+inline GpuBVHNode to_gpu_node(const BVHFlatNode &src, int index) {
+  GpuBVHNode dst{};
+  dst.aabb_min = {round_down(src.box.minimum.x), round_down(src.box.minimum.y), round_down(src.box.minimum.z)};
+  dst.aabb_max = {round_up(src.box.maximum.x), round_up(src.box.maximum.y), round_up(src.box.maximum.z)};
+
+  // The GPU slab test rejects zero-thickness boxes (t_max <= t_min), and a flat floor or wall is
+  // exactly that, so pad thin boxes the same way the old builder did.
+  const float PAD = 1e-3f;
+  if (dst.aabb_max.x - dst.aabb_min.x < PAD) { dst.aabb_min.x -= PAD; dst.aabb_max.x += PAD; }
+  if (dst.aabb_max.y - dst.aabb_min.y < PAD) { dst.aabb_min.y -= PAD; dst.aabb_max.y += PAD; }
+  if (dst.aabb_max.z - dst.aabb_min.z < PAD) { dst.aabb_min.z -= PAD; dst.aabb_max.z += PAD; }
+
+  if (src.count > 0) {  // leaf
+    dst.left = dst.right = -1;
+    dst.prim_start = (int)src.offset;
+    dst.prim_count = (int)src.count;
+  } else {              // internal: depth-first layout, first child is the next node
+    dst.left = index + 1;
+    dst.right = (int)src.offset;
+    dst.prim_start = 0;
+    dst.prim_count = 0;
+  }
+  return dst;
+}
 // Main entry point for cpu to convert full cpu scene into a flat gpu array
 inline FlatScene build_flat_scene(const Hittable &cpu_root) {
   FlatScene flat;
@@ -282,9 +266,23 @@ inline FlatScene build_flat_scene(const Hittable &cpu_root) {
   std::cout << "GPU scene: " << flat.primitives.size() << " primitives, " << flat.materials.size() << " materials, " << flat.textures.size() << " textures (" << flat.tex_data.size() / 1024 << " KB)\n";
 
   // build flat bvh over collected prims
-  flat.bvh_nodes.reserve(flat.primitives.size() * 2);
-  flat.root = build_flat_bvh_recursive(flat.primitives, flat.bvh_nodes, 0, (int)flat.primitives.size());
-  std::cout << "GPU BVH nodes: " << flat.bvh_nodes.size() << "\n";
+  // Build the BVH with the same SAH builder the CPU uses, then reorder the primitives into leaf
+  // order and convert the nodes to the GPU layout. The GPU traversal code is unchanged.
+  std::vector<AABB> boxes;
+  boxes.reserve(flat.primitives.size());
+  for (const GpuPrimitive &p : flat.primitives) boxes.push_back(gpu_primitive_box(p));
+  BVHBuildResult built = build_bvh_sah(boxes);
+  std::vector<AABB>().swap(boxes);  // free it before allocating the reordered copy
+
+  std::vector<GpuPrimitive> ordered;
+  ordered.reserve(flat.primitives.size());
+  for (uint32_t i : built.order) ordered.push_back(flat.primitives[i]);
+  flat.primitives.swap(ordered);
+
+  flat.bvh_nodes.resize(built.nodes.size());
+  for (size_t i = 0; i < built.nodes.size(); ++i) flat.bvh_nodes[i] = to_gpu_node(built.nodes[i], (int)i);
+  flat.root = 0;
+  std::cout << "GPU BVH (SAH): " << flat.bvh_nodes.size() << " nodes, depth " << built.max_depth << "\n";
   
   return flat;
 }

@@ -6,7 +6,7 @@
 #include "../core/camera.h"
 #include "../core/hittable.h"
 #include "../objects/hittable_list.h"
-#include "../objects/bvh_node.h"
+#include "../objects/bvh.h"
 #include "../lights/light.h"
 
 // Everything a renderer (CPU or CUDA) needs to render a frame.
@@ -44,8 +44,7 @@ struct SceneDesc {
   }
 
   // Build BVH over world objects (convenience)
-  std::shared_ptr<BVHNode> build_bvh() const {
-    auto objs = world.objects; // copy because BVHNode sorts in-place
-    return std::make_shared<BVHNode>(objs, 0, objs.size());
+  std::shared_ptr<BVH> build_bvh() const { 
+    return std::make_shared<BVH>(world.objects); 
   }
 };

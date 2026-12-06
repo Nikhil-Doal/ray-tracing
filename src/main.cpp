@@ -7,7 +7,7 @@
 
 #include "../core/vec3.h"
 #include "../core/camera.h"
-#include "../objects/bvh_node.h"
+#include "../objects/bvh.h"
 #include "../renderer/renderer.h"
 #include "../utils/image_writer.h"
 #include "../textures/hdr_texture.h"
