@@ -1,0 +1,25 @@
+# started: 2026-12-06 03:31:08
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe san_miguel --size 960x540 --heatmap <scratch>/heat
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : san_miguel
+OBJ loaded: 2203 shapes, 287 materials, 5933233 verts
+San Miguel: 9980699 triangles loaded
+  Primitives : 9980699   lights: 6
+  Settings   : 960x540 @ 250 spp, depth 20
+-------------------------------------------------------------------------------------------------------------------------------------
+  HEATMAP (sah): one primary ray per pixel centre, 960x540
+    BVH build 32.419 s, tracing 0.053 s (20 threads)
+    box tests  per ray: mean 130.6, median 117.0, p99 291.0, max 719.0
+    prim tests per ray: mean 7.6, median 4.0, p99 42.0, max 212.0
+    rays that hit geometry: 517098 / 518400
+    wrote <scratch>/heat\san_miguel_sah_boxes.pfm, _prims.pfm, _nodes.csv
+HEAT-HEADER,scene,bvh,size,build_s,box_mean,box_median,box_p99,box_max,prim_mean,prim_median,prim_p99,prim_max,hit_rays
+HEAT,san_miguel,sah,960x540,32.4185,130.6136,117.0000,291.0000,719.0000,7.5711,4.0000,42.0000,212.0000,517098
+
+# exit code: 0, wall time: 55 s, finished: 2026-12-06 03:32:03

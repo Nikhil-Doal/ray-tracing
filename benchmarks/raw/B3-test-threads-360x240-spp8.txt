@@ -1,0 +1,52 @@
+# started: 2026-12-05 23:03:56
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe test --size 360x240 --spp 8 --runs 5 --paths cpu1,cpumt
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : test
+MTL fallback failed: could not open ../../assets/models/bunny.mtl
+OBJ loaded: 1 shapes, 0 materials, 2503 verts
+  Primitives : 4970   lights: 1
+  Settings   : 360x240 @ 8 spp, depth 16
+  Runs       : 1 untimed warm-up + 5 timed per path
+  Paths      : cpu1 cpumt
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpu1  CPU, BVH, 1 thread
+    warm-up      setup 0.014 s   render 0.404 s  (not counted)
+    run  1/5    setup 0.014 s   render 0.393 s
+    run  2/5    setup 0.015 s   render 0.391 s
+    run  3/5    setup 0.014 s   render 0.435 s
+    run  4/5    setup 0.014 s   render 0.407 s
+    run  5/5    setup 0.014 s   render 0.398 s
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads
+    warm-up      setup 0.014 s   render 0.079 s  (not counted)
+    run  1/5    setup 0.014 s   render 0.071 s
+    run  2/5    setup 0.014 s   render 0.076 s
+    run  3/5    setup 0.014 s   render 0.079 s
+    run  4/5    setup 0.014 s   render 0.070 s
+    run  5/5    setup 0.014 s   render 0.078 s
+
+=====================================================================================================================================
+  RESULTS - test   360x240 @ 8 spp, depth 16, 4970 primitives, 5 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s    x vs cpumt
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpu1  CPU, BVH, 1 thread      BVH build               0.014     0.014-0.015       0.398       0.391-0.435       1.736         0.19x
+  cpumt CPU, BVH, 20 threads    BVH build               0.014     0.014-0.014       0.076       0.070-0.079       9.103         1.00x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'cpumt' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,test,cpu1,360x240,8,16,4970,5,0.0143,0.0138,0.0152,0.3982,0.3912,0.4350,1.736
+CSV,test,cpumt,360x240,8,16,4970,5,0.0142,0.0138,0.0144,0.0759,0.0698,0.0788,9.103
+
+# exit code: 0, wall time: 3 s, finished: 2026-12-05 23:03:59

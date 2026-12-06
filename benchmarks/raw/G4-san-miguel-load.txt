@@ -1,0 +1,15 @@
+# started: 2026-12-05 23:30:58
+# folder : ray-tracing/build/Release
+$ ./render.exe san_miguel ../../benchmarks/renders_tmp/sm_probe.png --size 64x36 --spp 1 --depth 1
+
+Available scenes: normal_map_test random_spheres san_miguel sponza test
+Building scene: san_miguel
+OBJ loaded: 2203 shapes, 287 materials, 5933233 verts
+San Miguel: 9980699 triangles loaded
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+Sky HDR active: 1024x512, intensity=8.5
+Rendering 64x36 @ 1 spp, depth 1
+Rendered in 0.0329715 s
+Saved ../../benchmarks/renders_tmp/sm_probe.png
+
+# exit code: 0, wall time: 46 s, finished: 2026-12-05 23:31:44

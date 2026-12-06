@@ -1,0 +1,62 @@
+# started: 2026-12-06 03:24:14
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe sponza --size 720x480 --spp 256 --depth 2 --runs 1 --warmup 0 --paths gpu --save-dir <scratch>/gpu_out/depth2
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  GPU        : NVIDIA GeForce RTX 3060, 28 SMs, 12287 MiB, compute 8.6
+  CUDA       : runtime 13.2, driver API 13.3; context init 0.058 s (not counted)
+  Scene      : sponza
+OBJ warn: Both `d` and `Tr` parameters defined for "sp_00_luk_mali". Use the value of `d` for dissolve (line 8 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_svod_kapitel". Use the value of `d` for dissolve (line 24 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza_". Use the value of `d` for dissolve (line 40 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_kut". Use the value of `d` for dissolve (line 52 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_stup". Use the value of `d` for dissolve (line 68 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza". Use the value of `d` for dissolve (line 84 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_luk_mal1". Use the value of `d` for dissolve (line 100 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub". Use the value of `d` for dissolve (line 116 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup". Use the value of `d` for dissolve (line 132 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_vijenac". Use the value of `d` for dissolve (line 146 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_svod". Use the value of `d` for dissolve (line 162 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_02_reljef". Use the value of `d` for dissolve (line 178 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_luk_a". Use the value of `d` for dissolve (line 194 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_zid_vani". Use the value of `d` for dissolve (line 210 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup_baza". Use the value of `d` for dissolve (line 226 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_zid". Use the value of `d` for dissolve (line 242 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_prozor". Use the value of `d` for dissolve (line 258 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_krug". Use the value of `d` for dissolve (line 274 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_pod". Use the value of `d` for dissolve (line 290 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_kock". Use the value of `d` for dissolve (line 306 in .mtl.)
+
+OBJ loaded: 33 shapes, 20 materials, 60848 verts
+Sponza: 66450 triangles loaded
+  Primitives : 66450   lights: 2
+  Settings   : 720x480 @ 256 spp, depth 2
+  Runs       : 0 untimed warm-up + 1 timed per path
+  Paths      : gpu
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end
+    run  1/1    setup 0.200 s   render 2.122 s
+    image        saved <scratch>/gpu_out/depth2\sponza_gpu.png
+  (baseline 'cpumt' was not run; using 'gpu')
+
+=====================================================================================================================================
+  RESULTS - sponza   720x480 @ 256 spp, depth 2, 66450 primitives, 1 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s      x vs gpu
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end        flatten+BVH (CPU)       0.200     0.200-0.200       2.122       2.122-2.122      41.696         1.00x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'gpu' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,sponza,gpu,720x480,256,2,66450,1,0.2000,0.2000,0.2000,2.1219,2.1219,2.1219,41.696
+
+# exit code: 0, wall time: 3 s, finished: 2026-12-06 03:24:17

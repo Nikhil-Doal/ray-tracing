@@ -1,0 +1,15 @@
+# started: 2026-12-05 23:21:45
+# folder : ray-tracing
+$ ctest --test-dir build -C Release --output-on-failure
+
+Test project C:/Users/delta/Desktop/Nikhil/ray-tracing/build
+    Start 1: regression
+1/2 Test #1: regression .......................   Passed    0.19 sec
+    Start 2: bvh
+2/2 Test #2: bvh ..............................   Passed    1.82 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   2.01 sec
+
+# exit code: 0, wall time: 2 s, finished: 2026-12-05 23:21:47

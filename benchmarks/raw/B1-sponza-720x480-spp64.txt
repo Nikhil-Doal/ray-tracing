@@ -1,0 +1,77 @@
+# started: 2026-12-05 22:55:04
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe sponza --size 720x480 --spp 64 --runs 5 --paths cpumt,gpu
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  GPU        : NVIDIA GeForce RTX 3060, 28 SMs, 12287 MiB, compute 8.6
+  CUDA       : runtime 13.2, driver API 13.3; context init 0.075 s (not counted)
+  Scene      : sponza
+OBJ warn: Both `d` and `Tr` parameters defined for "sp_00_luk_mali". Use the value of `d` for dissolve (line 8 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_svod_kapitel". Use the value of `d` for dissolve (line 24 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza_". Use the value of `d` for dissolve (line 40 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_kut". Use the value of `d` for dissolve (line 52 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_stup". Use the value of `d` for dissolve (line 68 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza". Use the value of `d` for dissolve (line 84 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_luk_mal1". Use the value of `d` for dissolve (line 100 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub". Use the value of `d` for dissolve (line 116 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup". Use the value of `d` for dissolve (line 132 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_vijenac". Use the value of `d` for dissolve (line 146 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_svod". Use the value of `d` for dissolve (line 162 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_02_reljef". Use the value of `d` for dissolve (line 178 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_luk_a". Use the value of `d` for dissolve (line 194 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_zid_vani". Use the value of `d` for dissolve (line 210 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup_baza". Use the value of `d` for dissolve (line 226 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_zid". Use the value of `d` for dissolve (line 242 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_prozor". Use the value of `d` for dissolve (line 258 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_krug". Use the value of `d` for dissolve (line 274 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_pod". Use the value of `d` for dissolve (line 290 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_kock". Use the value of `d` for dissolve (line 306 in .mtl.)
+
+OBJ loaded: 33 shapes, 20 materials, 60848 verts
+Sponza: 66450 triangles loaded
+  Primitives : 66450   lights: 2
+  Settings   : 720x480 @ 64 spp, depth 16
+  Runs       : 1 untimed warm-up + 5 timed per path
+  Paths      : cpumt gpu
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads
+    warm-up      setup 0.171 s   render 77.920 s  (not counted)
+    run  1/5    setup 0.175 s   render 78.774 s
+    run  2/5    setup 0.172 s   render 78.671 s
+    run  3/5    setup 0.171 s   render 79.698 s
+    run  4/5    setup 0.170 s   render 78.821 s
+    run  5/5    setup 0.171 s   render 79.038 s
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end
+GPU scene: 66450 primitives, 20 materials, 37 textures (27978 KB)
+GPU BVH (SAH): 61937 nodes, depth 23
+    warm-up      setup 0.206 s   render 2.543 s  (not counted)
+    run  1/5    setup 0.202 s   render 2.322 s
+    run  2/5    setup 0.200 s   render 2.330 s
+    run  3/5    setup 0.198 s   render 2.332 s
+    run  4/5    setup 0.202 s   render 2.330 s
+    run  5/5    setup 0.205 s   render 2.324 s
+
+=====================================================================================================================================
+  RESULTS - sponza   720x480 @ 64 spp, depth 16, 66450 primitives, 5 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s    x vs cpumt
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads    BVH build               0.171     0.170-0.175      78.821     78.671-79.698       0.281         1.00x
+  gpu   CUDA, end to end        flatten+BVH (CPU)       0.202     0.198-0.205       2.330       2.322-2.332       9.493        33.83x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'cpumt' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,sponza,cpumt,720x480,64,16,66450,5,0.1712,0.1704,0.1747,78.8209,78.6708,79.6985,0.281
+CSV,sponza,gpu,720x480,64,16,66450,5,0.2020,0.1979,0.2049,2.3299,2.3222,2.3323,9.493
+
+# exit code: 0, wall time: 489 s, finished: 2026-12-05 23:03:13

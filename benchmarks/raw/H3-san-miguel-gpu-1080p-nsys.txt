@@ -1,0 +1,32 @@
+# started: 2026-12-06 03:16:46
+# folder : ray-tracing/build/Release
+$ nsys profile -t cuda -o <scratch>/sm_gpu --force-overwrite true ./benchmark.exe san_miguel --size 1920x1080 --spp 8 --runs 1 --paths gpu
+
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+WARNING: CPU sampling requires administrative privileges, disabling.
+Collecting data...
+
+$ nsys stats --report cuda_gpu_kern_sum,cuda_gpu_mem_time_sum --format table <scratch>/sm_gpu.nsys-rep
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
++----------+-----------------+-----------+--------------+--------------+------------+------------+-------------+--------------------------------------------------------------------------------------+
+| Time (%) | Total Time (ns) | Instances |   Avg (ns)   |   Med (ns)   |  Min (ns)  |  Max (ns)  | StdDev (ns) |                                         Name                                         |
++----------+-----------------+-----------+--------------+--------------+------------+------------+-------------+--------------------------------------------------------------------------------------+
+|    100.0 |     17948733880 |         4 | 4487183470.0 | 4487998464.0 | 4482706665 | 4490030287 |   3153106.4 | render_kernel(float *, curandStateXORWOW *, int, int, int, int, GpuCamera, GpuScene) |
+|      0.0 |         1396740 |         2 |     698370.0 |     698370.0 |     696338 |     700402 |      2873.7 | init_rng_kernel(curandStateXORWOW *, int, int)                                       |
+|      0.0 |          298362 |         2 |     149181.0 |     149181.0 |     149053 |     149309 |       181.0 | normalize_kernel(float *, const float *, int, int, int)                              |
++----------+-----------------+-----------+--------------+--------------+------------+------------+-------------+--------------------------------------------------------------------------------------+
+
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
++----------+-----------------+-------+------------+-----------+----------+-----------+-------------+------------------------------+
+| Time (%) | Total Time (ns) | Count |  Avg (ns)  | Med (ns)  | Min (ns) | Max (ns)  | StdDev (ns) |          Operation           |
++----------+-----------------+-------+------------+-----------+----------+-----------+-------------+------------------------------+
+|     99.0 |       582457081 |    14 | 41604077.2 |  477782.5 |      544 | 234465679 |  79408334.4 | [CUDA memcpy Host-to-Device] |
+|      1.0 |         5778479 |     2 |  2889239.5 | 2889239.5 |  2487022 |   3291457 |    568821.4 | [CUDA memcpy Device-to-Host] |
+|      0.0 |          152413 |     2 |    76206.5 |   76206.5 |    71998 |     80415 |      5951.7 | [CUDA memset]                |
++----------+-----------------+-------+------------+-----------+----------+-----------+-------------+------------------------------+
+
+# Note: under nsys the benchmark's own stdout is not captured. 2 executions (warm-up + 1 timed), 2 batches of 4 spp each.

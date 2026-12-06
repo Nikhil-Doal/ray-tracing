@@ -1,0 +1,17 @@
+# started: 2026-12-05 23:21:43
+# folder : ray-tracing/build/Release
+$ ./rt_bvh_tests.exe
+
+[PASS] 4.1 BVH == brute force (mismatching rays)          got 0, want 0
+[PASS] 4.1 rays that hit something (sanity)               got 40020, want 20000
+[PASS] 4.2 tree structure (violations)                    got 0, want 0
+[PASS] 4.2 deterministic (same boxes -> same tree)        got 1, want 1
+[PASS] 4.2 unbounded object kept out of the tree          got 1, want 1
+[PASS] 4.3 1000 identical boxes: small leaves, depth <= 10 got 8, want 10
+[PASS] 4.3 no boxes -> no nodes                           got 0, want 0
+[PASS] 4.3 empty BVH: no hits, no box                     got 0, want 0
+[PASS] 4.4 two far-apart boxes get split (node count)     got 3, want 3
+[PASS] 4.4 an outlier box gets its own leaf (its leaf size) got 1, want 1
+ALL PASSED: 0 failure(s)
+
+# exit code: 0, wall time: 2 s, finished: 2026-12-05 23:21:45

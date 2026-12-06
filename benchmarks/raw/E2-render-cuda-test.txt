@@ -1,0 +1,56 @@
+# started: 2026-12-05 23:18:46
+# folder : ray-tracing/build/Release
+$ ./render_cuda.exe test ../../benchmarks/images/test_render_cuda.png
+
+Available scenes: normal_map_test random_spheres san_miguel sponza test
+Building scene: test
+MTL fallback failed: could not open ../../assets/models/bunny.mtl
+OBJ loaded: 1 shapes, 0 materials, 2503 verts
+Converting scene to GPU format...
+GPU scene: 4970 primitives, 2 materials, 0 textures (0 KB)
+GPU BVH (SAH): 5585 nodes, depth 15
+HDR sky loaded: 1024x512
+Rendering 1080x720 @ 100 spp on GPU...
+GPU sky: 1024x512 uploaded (6144 KB)
+RNG states initialized
+Progress: 4 / 100 samples (4.0%)
+Progress: 8 / 100 samples (8.0%)
+  -> Saved progressive image (8 spp)
+Progress: 12 / 100 samples (12.0%)
+Progress: 16 / 100 samples (16.0%)
+  -> Saved progressive image (16 spp)
+Progress: 20 / 100 samples (20.0%)
+Progress: 24 / 100 samples (24.0%)
+  -> Saved progressive image (24 spp)
+Progress: 28 / 100 samples (28.0%)
+Progress: 32 / 100 samples (32.0%)
+  -> Saved progressive image (32 spp)
+Progress: 36 / 100 samples (36.0%)
+Progress: 40 / 100 samples (40.0%)
+  -> Saved progressive image (40 spp)
+Progress: 44 / 100 samples (44.0%)
+Progress: 48 / 100 samples (48.0%)
+  -> Saved progressive image (48 spp)
+Progress: 52 / 100 samples (52.0%)
+Progress: 56 / 100 samples (56.0%)
+  -> Saved progressive image (56 spp)
+Progress: 60 / 100 samples (60.0%)
+Progress: 64 / 100 samples (64.0%)
+  -> Saved progressive image (64 spp)
+Progress: 68 / 100 samples (68.0%)
+Progress: 72 / 100 samples (72.0%)
+  -> Saved progressive image (72 spp)
+Progress: 76 / 100 samples (76.0%)
+Progress: 80 / 100 samples (80.0%)
+  -> Saved progressive image (80 spp)
+Progress: 84 / 100 samples (84.0%)
+Progress: 88 / 100 samples (88.0%)
+  -> Saved progressive image (88 spp)
+Progress: 92 / 100 samples (92.0%)
+Progress: 96 / 100 samples (96.0%)
+  -> Saved progressive image (96 spp)
+Progress: 100 / 100 samples (100.0%)
+  -> Saved progressive image (100 spp)
+Saved ../../benchmarks/images/test_render_cuda.png
+
+# exit code: 0, wall time: 3 s, finished: 2026-12-05 23:18:49
