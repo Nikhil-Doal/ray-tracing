@@ -1,0 +1,56 @@
+# started: 2026-12-05 22:54:20
+# folder : ray-tracing-v1.1.0/build/Release
+$ ./benchmark.exe test --spp 32 --runs 5 --paths cpumt,gpu
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  GPU        : NVIDIA GeForce RTX 3060, 28 SMs, 12287 MiB, compute 8.6
+  CUDA       : runtime 13.2, driver API 13.3; context init 0.084 s (not counted)
+  Scene      : test
+MTL fallback failed: could not open ../../assets/models/bunny.mtl
+OBJ loaded: 1 shapes, 0 materials, 2503 verts
+  Primitives : 4970   lights: 1
+  Settings   : 1080x720 @ 32 spp, depth 16
+  Runs       : 1 untimed warm-up + 5 timed per path
+  Paths      : cpumt gpu
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads
+    warm-up      setup 0.032 s   render 3.941 s  (not counted)
+    run  1/5    setup 0.034 s   render 3.061 s
+    run  2/5    setup 0.035 s   render 3.465 s
+    run  3/5    setup 0.033 s   render 3.378 s
+    run  4/5    setup 0.038 s   render 4.376 s
+    run  5/5    setup 0.034 s   render 4.338 s
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end
+GPU scene: 4970 primitives, 2 materials, 0 textures (0 KB)
+GPU BVH nodes: 3795
+    warm-up      setup 0.005 s   render 0.464 s  (not counted)
+    run  1/5    setup 0.005 s   render 0.223 s
+    run  2/5    setup 0.005 s   render 0.222 s
+    run  3/5    setup 0.005 s   render 0.223 s
+    run  4/5    setup 0.005 s   render 0.222 s
+    run  5/5    setup 0.005 s   render 0.224 s
+
+=====================================================================================================================================
+  RESULTS - test   1080x720 @ 32 spp, depth 16, 4970 primitives, 5 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s    x vs cpumt
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads    BVH build               0.034     0.033-0.038       3.465       3.061-4.376       7.182         1.00x
+  gpu   CUDA, end to end        flatten+BVH (CPU)       0.005     0.005-0.005       0.223       0.222-0.224     111.814        15.57x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'cpumt' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,test,cpumt,1080x720,32,16,4970,5,0.0342,0.0328,0.0376,3.4648,3.0607,4.3764,7.182
+CSV,test,gpu,1080x720,32,16,4970,5,0.0047,0.0045,0.0048,0.2225,0.2222,0.2236,111.814
+
+# exit code: 0, wall time: 24 s, finished: 2026-12-05 22:54:44

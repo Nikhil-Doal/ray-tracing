@@ -1,0 +1,46 @@
+# started: 2026-12-06 03:31:04
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe sponza --size 1080x720 --heatmap <scratch>/heat
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : sponza
+OBJ warn: Both `d` and `Tr` parameters defined for "sp_00_luk_mali". Use the value of `d` for dissolve (line 8 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_svod_kapitel". Use the value of `d` for dissolve (line 24 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza_". Use the value of `d` for dissolve (line 40 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_kut". Use the value of `d` for dissolve (line 52 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_stup". Use the value of `d` for dissolve (line 68 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza". Use the value of `d` for dissolve (line 84 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_luk_mal1". Use the value of `d` for dissolve (line 100 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub". Use the value of `d` for dissolve (line 116 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup". Use the value of `d` for dissolve (line 132 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_vijenac". Use the value of `d` for dissolve (line 146 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_svod". Use the value of `d` for dissolve (line 162 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_02_reljef". Use the value of `d` for dissolve (line 178 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_luk_a". Use the value of `d` for dissolve (line 194 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_zid_vani". Use the value of `d` for dissolve (line 210 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup_baza". Use the value of `d` for dissolve (line 226 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_zid". Use the value of `d` for dissolve (line 242 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_prozor". Use the value of `d` for dissolve (line 258 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_krug". Use the value of `d` for dissolve (line 274 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_pod". Use the value of `d` for dissolve (line 290 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_kock". Use the value of `d` for dissolve (line 306 in .mtl.)
+
+OBJ loaded: 33 shapes, 20 materials, 60848 verts
+Sponza: 66450 triangles loaded
+  Primitives : 66450   lights: 2
+  Settings   : 1080x720 @ 200 spp, depth 16
+-------------------------------------------------------------------------------------------------------------------------------------
+  HEATMAP (sah): one primary ray per pixel centre, 1080x720
+    BVH build 0.171 s, tracing 0.048 s (20 threads)
+    box tests  per ray: mean 67.6, median 67.0, p99 125.0, max 199.0
+    prim tests per ray: mean 5.0, median 4.0, p99 18.0, max 36.0
+    rays that hit geometry: 751921 / 777600
+    wrote <scratch>/heat\sponza_sah_boxes.pfm, _prims.pfm, _nodes.csv
+HEAT-HEADER,scene,bvh,size,build_s,box_mean,box_median,box_p99,box_max,prim_mean,prim_median,prim_p99,prim_max,hit_rays
+HEAT,sponza,sah,1080x720,0.1710,67.5909,67.0000,125.0000,199.0000,4.9649,4.0000,18.0000,36.0000,751921
+
+# exit code: 0, wall time: 0 s, finished: 2026-12-06 03:31:04

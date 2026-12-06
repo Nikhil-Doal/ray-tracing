@@ -1,0 +1,48 @@
+# started: 2026-12-05 23:30:27
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe random_spheres --spp 256 --runs 1 --paths cpumt,gpu --save-dir ../../benchmarks/renders_tmp/spheres
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  GPU        : NVIDIA GeForce RTX 3060, 28 SMs, 12287 MiB, compute 8.6
+  CUDA       : runtime 13.2, driver API 13.3; context init 0.059 s (not counted)
+  Scene      : random_spheres
+  Primitives : 486   lights: 1
+  Settings   : 800x400 @ 256 spp, depth 16
+  Runs       : 1 untimed warm-up + 1 timed per path
+  Paths      : cpumt gpu
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads
+    warm-up      setup 0.001 s   render 7.555 s  (not counted)
+    run  1/1    setup 0.001 s   render 7.389 s
+    image        saved ../../benchmarks/renders_tmp/spheres\random_spheres_cpumt.png
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end
+GPU scene: 486 primitives, 486 materials, 0 textures (0 KB)
+GPU BVH (SAH): 913 nodes, depth 11
+    warm-up      setup 0.001 s   render 0.593 s  (not counted)
+    run  1/1    setup 0.001 s   render 0.359 s
+    image        saved ../../benchmarks/renders_tmp/spheres\random_spheres_gpu.png
+
+=====================================================================================================================================
+  RESULTS - random_spheres   800x400 @ 256 spp, depth 16, 486 primitives, 1 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s    x vs cpumt
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads    BVH build               0.001     0.001-0.001       7.389       7.389-7.389      11.086         1.00x
+  gpu   CUDA, end to end        flatten+BVH (CPU)       0.001     0.001-0.001       0.359       0.359-0.359     228.325        20.60x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'cpumt' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,random_spheres,cpumt,800x400,256,16,486,1,0.0008,0.0008,0.0008,7.3895,7.3895,7.3895,11.086
+CSV,random_spheres,gpu,800x400,256,16,486,1,0.0010,0.0010,0.0010,0.3588,0.3588,0.3588,228.325
+
+# exit code: 0, wall time: 16 s, finished: 2026-12-05 23:30:43

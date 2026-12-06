@@ -1,0 +1,41 @@
+# started: 2026-12-06 13:18:39
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe sponza --size 1920x1280 --trace-paths <scratch>/trace
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : sponza
+OBJ warn: Both `d` and `Tr` parameters defined for "sp_00_luk_mali". Use the value of `d` for dissolve (line 8 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_svod_kapitel". Use the value of `d` for dissolve (line 24 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza_". Use the value of `d` for dissolve (line 40 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_kut". Use the value of `d` for dissolve (line 52 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_stup". Use the value of `d` for dissolve (line 68 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub_baza". Use the value of `d` for dissolve (line 84 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_luk_mal1". Use the value of `d` for dissolve (line 100 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stub". Use the value of `d` for dissolve (line 116 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup". Use the value of `d` for dissolve (line 132 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_vijenac". Use the value of `d` for dissolve (line 146 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_svod". Use the value of `d` for dissolve (line 162 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_02_reljef". Use the value of `d` for dissolve (line 178 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_luk_a". Use the value of `d` for dissolve (line 194 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_zid_vani". Use the value of `d` for dissolve (line 210 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_01_stup_baza". Use the value of `d` for dissolve (line 226 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_zid". Use the value of `d` for dissolve (line 242 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_prozor". Use the value of `d` for dissolve (line 258 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_krug". Use the value of `d` for dissolve (line 274 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_pod". Use the value of `d` for dissolve (line 290 in .mtl.)
+Both `d` and `Tr` parameters defined for "sp_00_vrata_kock". Use the value of `d` for dissolve (line 306 in .mtl.)
+
+OBJ loaded: 33 shapes, 20 materials, 60848 verts
+Sponza: 66450 triangles loaded
+  Primitives : 66450   lights: 2
+  Settings   : 1920x1280 @ 200 spp, depth 16
+-------------------------------------------------------------------------------------------------------------------------------------
+  TRACE-PATHS: 11008 paths (64x43 pixels x 4), max depth 16, 6.798 s on 1 thread
+    mean surface hits per path 13.13; paths that ended before the depth limit: 3065
+    wrote <scratch>/trace\sponza_camera.csv, _paths.csv
+
+# exit code: 0, wall time: 7 s, finished: 2026-12-06 13:18:46

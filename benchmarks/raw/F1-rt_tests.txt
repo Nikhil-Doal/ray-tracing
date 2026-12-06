@@ -1,0 +1,15 @@
+# started: 2026-12-05 23:21:43
+# folder : ray-tracing/build/Release
+$ ./rt_tests.exe
+
+[PASS] 2.1 all scenes registered (missing count)      got 0.0000, want 0.0000
+[PASS] 2.2 directional light: ceiling stays dark      got 0.0000, want 0.0000
+[PASS] 2.2 directional light: floor is lit (> 0.1)    got 0.3056, want 0.1000
+[PASS] 2.3 directional light, no MIS weight           got 0.3183, want 0.3183
+[PASS] 2.4 mirror shows only the reflected sky        got 0.5732, want 0.5732
+[PASS] 2.5 sphere-light sampler / analytic            got 1.0000, want 1.0000
+[PASS] 2.5 floor under a sphere light (full render)   got 0.3125, want 0.3125
+[PASS] 2.8 sphere tangent is perpendicular (max |T.N|) got 0.0000, want 0.0000
+ALL PASSED: 0 failure(s)
+
+# exit code: 0, wall time: 0 s, finished: 2026-12-05 23:21:43

@@ -1,0 +1,25 @@
+# started: 2026-12-06 03:31:05
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe test --size 1080x720 --heatmap <scratch>/heat
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : test
+MTL fallback failed: could not open ../../assets/models/bunny.mtl
+OBJ loaded: 1 shapes, 0 materials, 2503 verts
+  Primitives : 4970   lights: 1
+  Settings   : 1080x720 @ 100 spp, depth 16
+-------------------------------------------------------------------------------------------------------------------------------------
+  HEATMAP (sah): one primary ray per pixel centre, 1080x720
+    BVH build 0.014 s, tracing 0.022 s (20 threads)
+    box tests  per ray: mean 15.0, median 7.0, p99 61.0, max 125.0
+    prim tests per ray: mean 1.7, median 2.0, p99 10.0, max 29.0
+    rays that hit geometry: 421209 / 777600
+    wrote <scratch>/heat\test_sah_boxes.pfm, _prims.pfm, _nodes.csv
+HEAT-HEADER,scene,bvh,size,build_s,box_mean,box_median,box_p99,box_max,prim_mean,prim_median,prim_p99,prim_max,hit_rays
+HEAT,test,sah,1080x720,0.0145,14.9557,7.0000,61.0000,125.0000,1.7124,2.0000,10.0000,29.0000,421209
+
+# exit code: 0, wall time: 0 s, finished: 2026-12-06 03:31:05

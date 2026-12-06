@@ -1,0 +1,43 @@
+# started: 2026-12-05 23:14:23
+# folder : ray-tracing/build/Release
+$ nsys profile -t cuda -o <scratch>/sponza_gpu --force-overwrite true ./benchmark.exe sponza --runs 1 --paths gpu
+
+NVIDIA Nsight Systems version 2025.6.3.343-256337165561v0
+WARNING: CPU context switches trace requires administrative privileges, disabling.
+WARNING: CPU sampling requires administrative privileges, disabling.
+Collecting data...
+Generating 'C:\Users\delta\AppData\Local\Temp\nsys-report-4f12.qdstrm'
+[1/1] [0%                          ] sponza_gpu.nsys-rep[1/1] [0%                          ] sponza_gpu.nsys-rep[1/1] [==========48%               ] sponza_gpu.nsys-rep[1/1] [==========49%               ] sponza_gpu.nsys-rep[1/1] [========================100%] sponza_gpu.nsys-rep[1/1] [========================100%] sponza_gpu.nsys-rep
+Generated:
+	<scratch>/sponza_gpu.nsys-rep
+
+$ nsys stats --report cuda_gpu_kern_sum,cuda_gpu_mem_time_sum --format table <scratch>/sponza_gpu.nsys-rep
+Generating SQLite file <scratch>/sponza_gpu.sqlite from <scratch>/sponza_gpu.nsys-rep
+Processing [<scratch>/sponza_gpu.sqlite] with [C:\Program Files\NVIDIA Corporation\Nsight Systems 2025.6.3\host-windows-x64\reports\cuda_gpu_kern_sum.py]... 
+
+ ** CUDA GPU Kernel Summary (cuda_gpu_kern_sum):
+
++----------+-----------------+-----------+-------------+-------------+-----------+-----------+-------------+--------------------------------------------------------------------------------------+
+| Time (%) | Total Time (ns) | Instances |  Avg (ns)   |  Med (ns)   | Min (ns)  | Max (ns)  | StdDev (ns) |                                         Name                                         |
++----------+-----------------+-----------+-------------+-------------+-----------+-----------+-------------+--------------------------------------------------------------------------------------+
+|    100.0 |     31810689220 |       100 | 318106892.2 | 317726030.0 | 315116143 | 349664340 |   3428244.8 | render_kernel(float *, curandStateXORWOW *, int, int, int, int, GpuCamera, GpuScene) |
+|      0.0 |          506613 |         2 |    253306.5 |    253306.5 |    241915 |    264698 |     16110.0 | init_rng_kernel(curandStateXORWOW *, int, int)                                       |
+|      0.0 |          114558 |         2 |     57279.0 |     57279.0 |     57023 |     57535 |       362.0 | normalize_kernel(float *, const float *, int, int, int)                              |
++----------+-----------------+-----------+-------------+-------------+-----------+-----------+-------------+--------------------------------------------------------------------------------------+
+
+Processing [<scratch>/sponza_gpu.sqlite] with [C:\Program Files\NVIDIA Corporation\Nsight Systems 2025.6.3\host-windows-x64\reports\cuda_gpu_mem_time_sum.py]... 
+
+ ** CUDA GPU MemOps Summary (by Time) (cuda_gpu_mem_time_sum):
+
++----------+-----------------+-------+-----------+-----------+----------+----------+-------------+------------------------------+
+| Time (%) | Total Time (ns) | Count | Avg (ns)  | Med (ns)  | Min (ns) | Max (ns) | StdDev (ns) |          Operation           |
++----------+-----------------+-------+-----------+-----------+----------+----------+-------------+------------------------------+
+|     75.3 |         7590183 |    14 |  542155.9 |  176956.5 |      384 |  2418256 |    831004.9 | [CUDA memcpy Host-to-Device] |
+|     24.1 |         2425521 |     2 | 1212760.5 | 1212760.5 |   992396 |  1433125 |    311642.5 | [CUDA memcpy Device-to-Host] |
+|      0.6 |           60479 |     2 |   30239.5 |   30239.5 |    30207 |    30272 |        46.0 | [CUDA memset]                |
++----------+-----------------+-------+-----------+-----------+----------+----------+-------------+------------------------------+
+
+
+# Note: under nsys on Windows the benchmark's own stdout is not forwarded to this log, so only
+# nsys output appears above. The profile covers 2 executions of the gpu path (warm-up + 1 timed run):
+# 100 render_kernel launches = 2 runs x 50 batches of 4 spp (200 spp).

@@ -1,0 +1,38 @@
+# started: 2026-12-06 03:14:59
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe san_miguel --size 480x270 --spp 2 --runs 1 --paths cpumt
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  Scene      : san_miguel
+OBJ loaded: 2203 shapes, 287 materials, 5933233 verts
+San Miguel: 9980699 triangles loaded
+  Primitives : 9980699   lights: 6
+  Settings   : 480x270 @ 2 spp, depth 20
+  Runs       : 1 untimed warm-up + 1 timed per path
+  Paths      : cpumt
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads
+    warm-up      setup 33.529 s   render 4.056 s  (not counted)
+    run  1/1    setup 33.479 s   render 3.988 s
+
+=====================================================================================================================================
+  RESULTS - san_miguel   480x270 @ 2 spp, depth 20, 9980699 primitives, 1 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s    x vs cpumt
+-------------------------------------------------------------------------------------------------------------------------------------
+  cpumt CPU, BVH, 20 threads    BVH build              33.479   33.479-33.479       3.988       3.988-3.988       0.065         1.00x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'cpumt' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,san_miguel,cpumt,480x270,2,20,9980699,1,33.4789,33.4789,33.4789,3.9881,3.9881,3.9881,0.065
+
+# exit code: 0, wall time: 89 s, finished: 2026-12-06 03:16:28

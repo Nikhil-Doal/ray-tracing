@@ -1,0 +1,43 @@
+# started: 2026-12-06 03:13:28
+# folder : ray-tracing/build/Release
+$ ./benchmark.exe san_miguel --size 960x540 --spp 8 --runs 1 --paths gpu
+
+=====================================================================================================================================
+  RAYTRACER BENCHMARK
+=====================================================================================================================================
+  Build      : optimised (NDEBUG)
+  CPU threads: 20 (std::thread::hardware_concurrency)
+  GPU        : NVIDIA GeForce RTX 3060, 28 SMs, 12287 MiB, compute 8.6
+  CUDA       : runtime 13.2, driver API 13.3; context init 0.081 s (not counted)
+  Scene      : san_miguel
+OBJ loaded: 2203 shapes, 287 materials, 5933233 verts
+San Miguel: 9980699 triangles loaded
+  Primitives : 9980699   lights: 6
+  Settings   : 960x540 @ 8 spp, depth 20
+  Runs       : 1 untimed warm-up + 1 timed per path
+  Paths      : gpu
+Loaded HDR: ../../assets/sky.hdr (1024x512)
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end
+GPU scene: 9980699 primitives, 287 materials, 321 textures (304557 KB)
+GPU BVH (SAH): 9405819 nodes, depth 44
+    warm-up      setup 36.018 s   render 2.847 s  (not counted)
+    run  1/1    setup 35.602 s   render 2.703 s
+  (baseline 'cpumt' was not run; using 'gpu')
+
+=====================================================================================================================================
+  RESULTS - san_miguel   960x540 @ 8 spp, depth 20, 9980699 primitives, 1 timed runs (median, [min-max])
+=====================================================================================================================================
+  Path                          Setup                  median       [min-max]      Render         [min-max]  Msamples/s      x vs gpu
+-------------------------------------------------------------------------------------------------------------------------------------
+  gpu   CUDA, end to end        flatten+BVH (CPU)      35.602   35.602-35.602       2.703       2.703-2.703       1.534         1.00x
+-------------------------------------------------------------------------------------------------------------------------------------
+  Times in seconds. Setup  = CPU BVH build, or (gpu) CPU-side scene flatten + BVH build.
+  Render = CPU render only, or (gpu) the whole cuda_render call: upload, RNG init, kernels,
+           readback and frees (end to end). Msamples/s = W x H x spp / median render.
+  Speedup = median render time of 'gpu' / median render time of the path.
+=====================================================================================================================================
+CSV-HEADER,scene,path,size,spp,depth,primitives,runs,setup_med,setup_min,setup_max,render_med,render_min,render_max,msamples_per_s
+CSV,san_miguel,gpu,960x540,8,20,9980699,1,35.6020,35.6020,35.6020,2.7029,2.7029,2.7029,1.534
+
+# exit code: 0, wall time: 91 s, finished: 2026-12-06 03:14:59
